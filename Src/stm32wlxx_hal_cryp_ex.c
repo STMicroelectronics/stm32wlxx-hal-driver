@@ -96,7 +96,7 @@
   */
 HAL_StatusTypeDef HAL_CRYPEx_AESGCM_GenerateAuthTAG(CRYP_HandleTypeDef *hcryp, const uint32_t *AuthTag, uint32_t Timeout)
 {
-  uint32_t tickstart;
+  uint32_t tickstart = 0U;
   /* Assume first Init.HeaderSize is in words */
   uint64_t headerlength = (uint64_t)hcryp->Init.HeaderSize * 32U; /* Header length in bits */
   uint64_t inputlength = (uint64_t)hcryp->SizesSum * 8U; /* Input length in bits */
@@ -154,7 +154,10 @@ HAL_StatusTypeDef HAL_CRYPEx_AESGCM_GenerateAuthTAG(CRYP_HandleTypeDef *hcryp, c
     hcryp->Instance->DINR = (uint32_t)(inputlength);
 
     /* Wait for CCF flag to be raised */
-    tickstart = HAL_GetTick();
+    if (Timeout != HAL_MAX_DELAY)
+    {
+      tickstart = HAL_GetTick();
+    }
     while (HAL_IS_BIT_CLR(hcryp->Instance->SR, AES_SR_CCF))
     {
       /* Check for the Timeout */
@@ -218,7 +221,7 @@ HAL_StatusTypeDef HAL_CRYPEx_AESGCM_GenerateAuthTAG(CRYP_HandleTypeDef *hcryp, c
 HAL_StatusTypeDef HAL_CRYPEx_AESCCM_GenerateAuthTAG(CRYP_HandleTypeDef *hcryp, const uint32_t *AuthTag, uint32_t Timeout)
 {
   uint32_t tagaddr = (uint32_t)AuthTag;
-  uint32_t tickstart;
+  uint32_t tickstart = 0U;
 
   if (hcryp->State == HAL_CRYP_STATE_READY)
   {
@@ -260,7 +263,10 @@ HAL_StatusTypeDef HAL_CRYPEx_AESCCM_GenerateAuthTAG(CRYP_HandleTypeDef *hcryp, c
     MODIFY_REG(hcryp->Instance->CR, AES_CR_MODE, CRYP_OPERATINGMODE_ENCRYPT);
 
     /* Wait for CCF flag to be raised */
-    tickstart = HAL_GetTick();
+    if (Timeout != HAL_MAX_DELAY)
+    {
+      tickstart = HAL_GetTick();
+    }
     while (HAL_IS_BIT_CLR(hcryp->Instance->SR, AES_SR_CCF))
     {
       /* Check for the Timeout */

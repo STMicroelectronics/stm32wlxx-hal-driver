@@ -3249,7 +3249,7 @@ static void CRYP_SetKey(CRYP_HandleTypeDef *hcryp, uint32_t KeySize)
   */
 static HAL_StatusTypeDef CRYP_AESGCM_Process(CRYP_HandleTypeDef *hcryp, uint32_t Timeout)
 {
-  uint32_t tickstart;
+  uint32_t tickstart = 0U;
   uint32_t wordsize = ((uint32_t)hcryp->Size / 4U) ;
   uint32_t npblb;
   uint32_t temp[4] = {0U};  /* Temporary CrypOutBuff */
@@ -3345,7 +3345,10 @@ static HAL_StatusTypeDef CRYP_AESGCM_Process(CRYP_HandleTypeDef *hcryp, uint32_t
   }
 
   /* Get tick */
-  tickstart = HAL_GetTick();
+  if (Timeout != HAL_MAX_DELAY)
+  {
+    tickstart = HAL_GetTick();
+  }
 
   /* Write input data and get output Data */
   incount = hcryp->CrypInCount;
@@ -3925,7 +3928,7 @@ static HAL_StatusTypeDef CRYP_AESGCM_Process_DMA(CRYP_HandleTypeDef *hcryp)
   */
 static HAL_StatusTypeDef CRYP_AESCCM_Process(CRYP_HandleTypeDef *hcryp, uint32_t Timeout)
 {
-  uint32_t tickstart;
+  uint32_t tickstart = 0U;
   uint32_t wordsize = ((uint32_t)hcryp->Size / 4U) ;
   uint32_t loopcounter;
   uint32_t npblb;
@@ -4020,7 +4023,10 @@ static HAL_StatusTypeDef CRYP_AESCCM_Process(CRYP_HandleTypeDef *hcryp, uint32_t
     wordsize = ((wordsize / 4U) * 4U) ;
   }
   /* Get tick */
-  tickstart = HAL_GetTick();
+  if (Timeout != HAL_MAX_DELAY)
+  {
+    tickstart = HAL_GetTick();
+  }
 
   /* Write input data and get output data */
   incount = hcryp->CrypInCount;
@@ -5360,10 +5366,13 @@ static void CRYP_GCMCCM_SetHeaderPhase_IT(CRYP_HandleTypeDef *hcryp)
   */
 static HAL_StatusTypeDef CRYP_WaitOnCCFlag(CRYP_HandleTypeDef *hcryp, uint32_t Timeout)
 {
-  uint32_t tickstart;
+  uint32_t tickstart = 0U;
 
   /* Get timeout */
-  tickstart = HAL_GetTick();
+  if (Timeout != HAL_MAX_DELAY)
+  {
+    tickstart = HAL_GetTick();
+  }
 
   while (HAL_IS_BIT_CLR(hcryp->Instance->SR, AES_SR_CCF))
   {
